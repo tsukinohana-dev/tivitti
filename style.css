@@ -1,0 +1,471 @@
+/* =====================================================================
+   TI VITTI — DESIGN SYSTEM (stile fumetto)
+   ---------------------------------------------------------------------
+   1. TOKEN      → i valori di base: colori, tratti, ombre, font, tempi.
+   2. BASE       → pagina, sfondo a retino.
+   3. COMPONENTI → pulsante, etichetta, pannello, carta, pila, timer, banner.
+   4. LAYOUT     → come i componenti si dispongono sul tavolo.
+   Cambiando un token cambia tutto il gioco: è qui che si "ritocca" lo stile.
+   ===================================================================== */
+
+/* ---------- 1. TOKEN ------------------------------------------------- */
+:root {
+  /* Colori di base */
+  --ink: #131313;            /* nero dei contorni e dei pannelli scuri */
+  --paper: #f4f1e8;          /* carta dello sfondo */
+  --white: #ffffff;
+  --yellow: #ffd60a;         /* accento principale */
+  --yellow-deep: #e0a800;
+  --red: #ff3d57;            /* allarme / "ti vitti" */
+  --muted: #5d5a52;          /* testo secondario su carta */
+
+  /* Colori dei semi (riquadro dell'illustrazione) */
+  --coppe: #ff6b81;   --coppe-hi: #ffb3bf;
+  --denari: #ffb238;  --denari-hi: #ffe0a3;
+  --spade: #8b6bff;   --spade-hi: #c9b8ff;
+  --bastoni: #3fd07f; --bastoni-hi: #b5f2cf;
+
+  /* Tratto, raggio, inclinazione */
+  --stroke: 3px;
+  --stroke-bold: 4px;
+  --radius: 6px;
+  --skew: -9deg;             /* inclinazione dei pannelli a parallelogramma */
+
+  /* Ombre nette, da fumetto (niente sfumatura) */
+  --shadow-card: 3px 4px 0 rgba(19, 19, 19, .28);
+  --shadow-panel: 5px 6px 0 var(--ink);
+  --shadow-lift: 7px 10px 0 rgba(19, 19, 19, .3);
+
+  /* Tipografia */
+  --display: "Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", Impact, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Dimensioni carte */
+  --card-w: 84px;  --card-h: 124px;
+  --big-w: 116px;  --big-h: 172px;
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: .14s;
+}
+
+/* ---------- 2. BASE -------------------------------------------------- */
+* { box-sizing: border-box; }
+::selection { background: var(--yellow); color: var(--ink); }
+html { scrollbar-color: var(--ink) transparent; }
+
+body {
+  margin: 0; min-height: 100vh; color: var(--ink);
+  font: 15px/1.45 var(--body);
+  display: flex; flex-direction: column; align-items: center;
+  background-color: var(--paper);
+  /* retino a puntini + fascia gialla diagonale in alto */
+  background-image:
+    linear-gradient(174deg, var(--yellow) 0 84px, var(--ink) 84px 90px, transparent 90px),
+    radial-gradient(circle, rgba(19, 19, 19, .13) 1.4px, transparent 1.6px);
+  background-size: 100% 100%, 14px 14px;
+  background-attachment: fixed, scroll;
+}
+:focus-visible { outline: var(--stroke) solid var(--red); outline-offset: 3px; }
+
+/* ---------- 3. COMPONENTI ------------------------------------------- */
+
+/* Pulsante: parallelogramma con contorno nero e ombra netta */
+button, select {
+  font: 800 16px/1 var(--display); text-transform: uppercase; letter-spacing: .03em;
+  padding: 9px 16px; cursor: pointer; color: var(--ink); background: var(--white);
+  border: var(--stroke) solid var(--ink); border-radius: var(--radius);
+  box-shadow: 3px 4px 0 var(--ink); transform: skewX(var(--skew));
+  transition: transform var(--fast) var(--ease-out), box-shadow var(--fast) var(--ease-out), background var(--fast);
+}
+button:hover, select:hover { background: var(--yellow); transform: skewX(var(--skew)) translate(-1px, -2px); box-shadow: 4px 6px 0 var(--ink); }
+button:active { transform: skewX(var(--skew)) translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn-primary {
+  white-space: nowrap; flex-shrink: 0;
+  font-size: 22px; padding: 11px 24px; background: var(--yellow);
+  border-width: var(--stroke-bold); box-shadow: var(--shadow-panel);
+}
+.btn-primary:hover { background: #ffe14d; }
+.btn-primary:disabled {
+  background: #d9d5c7; color: #8a867a; border-color: #8a867a; cursor: default;
+  box-shadow: 3px 4px 0 #8a867a; transform: skewX(var(--skew));
+}
+
+/* Tasto (suggerimento da tastiera) */
+kbd {
+  display: inline-block; min-width: 1.7em; padding: 1px 6px; border-radius: 4px;
+  font: 800 11px/1.5 var(--body); text-align: center; vertical-align: 1px; text-transform: none; letter-spacing: 0;
+  color: var(--yellow); background: var(--ink);
+}
+.btn-primary:disabled kbd { background: #8a867a; color: #d9d5c7; }
+
+/* Etichetta: striscia nera inclinata con testo chiaro */
+.label {
+  display: inline-block; padding: 3px 12px; background: var(--ink); color: var(--white);
+  font: 800 13px/1.3 var(--display); text-transform: uppercase; letter-spacing: .05em;
+  transform: skewX(var(--skew)); white-space: nowrap;
+}
+.label b { color: var(--yellow); font-variant-numeric: tabular-nums; }
+.label kbd { background: var(--yellow); color: var(--ink); margin-left: 4px; }
+
+/* Pannello: riquadro bianco con contorno e ombra netta */
+.panel {
+  background: var(--white); border: var(--stroke) solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Carta ------------------------------------------------------------- */
+.card {
+  position: relative; width: var(--card-w); height: var(--card-h);
+  user-select: none; transform-style: preserve-3d; border-radius: var(--radius);
+}
+.card.big { width: var(--big-w); height: var(--big-h); }
+.face, .card.back {
+  border: var(--stroke) solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+.face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+
+/* Fronte: riquadro colorato + icona nera, etichetta col valore, fascia col nome */
+.face.front { display: flex; flex-direction: column; background: var(--white); }
+.coppe   { --suit: var(--coppe);   --suit-hi: var(--coppe-hi); }
+.denari  { --suit: var(--denari);  --suit-hi: var(--denari-hi); }
+.spade   { --suit: var(--spade);   --suit-hi: var(--spade-hi); }
+.bastoni { --suit: var(--bastoni); --suit-hi: var(--bastoni-hi); }
+.art {
+  flex: 1; display: flex; align-items: center; justify-content: center; padding-top: 10px;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 78% 22%, rgba(255, 255, 255, .85) 0 2px, transparent 3px),
+    radial-gradient(circle at 22% 70%, rgba(255, 255, 255, .7) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 64% 82%, rgba(255, 255, 255, .6) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 30% 25%, var(--suit-hi), var(--suit) 70%);
+}
+.art svg { width: 52%; height: auto; fill: currentColor; display: block; filter: drop-shadow(2px 2px 0 rgba(255, 255, 255, .45)); }
+.tag {
+  position: absolute; top: 0; left: 0; z-index: 1; min-width: 26px; padding: 2px 8px 3px 6px;
+  background: var(--ink); color: var(--white); border-bottom-right-radius: 8px;
+  font: 800 19px/1 var(--display); text-align: center;
+}
+.tag small { margin-left: 3px; font-size: .62em; color: var(--suit); }
+.big .tag { font-size: 25px; padding: 3px 10px 4px 8px; }
+.name {
+  background: var(--ink); color: var(--white); text-align: center; padding: 5px 4px 6px;
+  font: 800 13px/1.1 var(--display); text-transform: uppercase; letter-spacing: .04em;
+}
+.card:not(.big) .name { display: none; } /* sulle carte piccole basta l'etichetta */
+
+/* Retro: nero a righe con doppio filetto giallo */
+.face.back, .card.back {
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 9px, rgba(255, 214, 10, .16) 9px 12px),
+    var(--ink);
+  box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 7px var(--yellow), var(--shadow-card);
+}
+.face.back { transform: rotateY(180deg); }
+
+/* Posto vuoto */
+.card.empty {
+  border: var(--stroke) dashed rgba(19, 19, 19, .35); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(19, 19, 19, .45); font: 800 13px var(--display); text-transform: uppercase;
+}
+.ghost { color: var(--ink); }
+.ghost svg { width: 30px; height: 30px; fill: var(--ink); opacity: .22; display: block; }
+
+/* Stati della carta */
+.card.fresh .face { box-shadow: 0 0 0 4px var(--yellow), 0 0 0 7px var(--ink), var(--shadow-lift); }
+.clickable { cursor: pointer; transition: transform var(--fast) var(--ease-out); }
+.clickable:hover { transform: translate(-2px, -5px); }
+.target-card { transition: transform var(--fast) var(--ease-out); }
+.card.ready { animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-7px) rotate(-2deg); } 90% { transform: translateY(-1px); } }
+
+/* Pila: carta in cima + quella sotto, sfalsata */
+.pile { position: relative; width: var(--card-w); height: var(--card-h); }
+.pile.big { width: var(--big-w); height: var(--big-h); }
+.pile > .card { position: absolute; inset: 0; }
+.pile > .under { transform: translate(4px, 5px); filter: brightness(.82); }
+
+/* Timer: barra inclinata che si svuota */
+.timer {
+  width: var(--big-w); height: 12px; border: var(--stroke) solid var(--ink); border-radius: 3px;
+  background: var(--white); overflow: hidden; transform: skewX(var(--skew));
+}
+.timer div {
+  height: 100%; background: linear-gradient(90deg, var(--red), var(--yellow) 45%);
+  background-size: var(--big-w) 100%;
+  animation-name: shrink; animation-timing-function: linear; animation-fill-mode: both;
+}
+@keyframes shrink { from { width: 100%; } to { width: 0; } }
+
+/* Banner "Ti vitti!": vignetta gialla storta */
+#banner {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; opacity: 0; transition: opacity .15s;
+  background-image: radial-gradient(circle, rgba(19, 19, 19, .5) 2px, transparent 2.4px);
+  background-size: 10px 10px;
+}
+#banner.show { opacity: 1; }
+.banner-card {
+  text-align: center; padding: 20px 46px 18px; background: var(--yellow);
+  border: 5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: 10px 12px 0 var(--ink); transform: rotate(-4deg) skewX(var(--skew));
+}
+#banner.show .banner-card { animation: pop .4s var(--ease-out); }
+.banner-card strong {
+  display: block; font: 800 68px/1 var(--display); text-transform: uppercase; color: var(--ink);
+  text-shadow: 4px 4px 0 var(--white), 7px 7px 0 var(--red);
+}
+.banner-card small { display: inline-block; margin-top: 12px; padding: 3px 12px; background: var(--ink); color: var(--white); font: 700 15px var(--body); }
+@keyframes pop { from { transform: rotate(8deg) scale(.5); opacity: 0; } to { transform: rotate(-4deg) skewX(var(--skew)); opacity: 1; } }
+
+/* ---------- 4. LAYOUT ------------------------------------------------ */
+header {
+  width: 100%; max-width: 1040px; display: flex; align-items: center; gap: 16px;
+  padding: 14px 28px 6px; flex-wrap: wrap;
+}
+h1 {
+  margin: 0 auto 0 0; padding: 4px 20px 6px; background: var(--ink); color: var(--yellow);
+  font: 800 32px/1 var(--display); text-transform: uppercase; letter-spacing: .02em;
+  transform: skewX(var(--skew)) rotate(-2deg); box-shadow: 5px 6px 0 var(--white), 5px 6px 0 3px var(--ink);
+}
+h1 span { color: var(--white); }
+header label { font: 800 14px var(--display); text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+
+main {
+  display: grid; grid-template-columns: 1fr; gap: 28px;
+  padding: 14px 28px 32px; max-width: 1040px; width: 100%;
+}
+.table { display: flex; flex-direction: column; gap: 18px; align-items: center; }
+.me-area { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 18px 30px; }
+.row { display: flex; gap: 26px; align-items: flex-end; justify-content: center; }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; min-width: var(--big-w); }
+.suit-name { display: inline-block; }
+
+/* Centro: pannello con le quattro scale */
+.center { position: relative; display: flex; gap: 14px; padding: 26px 18px 14px; }
+.center .slot { min-width: 0; gap: 10px; }
+.center .caption { background: none; color: var(--ink); padding: 0; transform: none; font-size: 13px; }
+.center .hint { position: absolute; top: -14px; left: 50%; transform: translateX(-50%) skewX(var(--skew)); background: var(--yellow); color: var(--ink); border: var(--stroke) solid var(--ink); }
+.center .hint kbd { background: var(--ink); color: var(--yellow); }
+
+/* Bersagli grandi (centro e fila dell'IA) */
+#ai-row { padding: 10px 16px; border: var(--stroke) solid transparent; border-radius: var(--radius); }
+.center, #ai-row { transition: background var(--fast), border-color var(--fast), box-shadow var(--fast), transform var(--fast) var(--ease-out); }
+.center.target, #ai-row.target { cursor: pointer; }
+.center.target:hover { background: #fff7c9; transform: translate(-1px, -2px); box-shadow: 7px 9px 0 var(--ink); }
+#ai-row.target:hover { background: #fff7c9; border-color: var(--ink); box-shadow: var(--shadow-panel); }
+.center.target:hover .target-card, #ai-row.target:hover .target-card { transform: translate(-2px, -5px); }
+
+/* Riga di stato: striscia inclinata che cambia colore col turno */
+#status {
+  padding: 7px 22px; text-align: center;
+  font: 800 18px/1.2 var(--display); text-transform: uppercase; letter-spacing: .03em;
+  background: var(--ink); color: var(--white); border: var(--stroke) solid var(--ink);
+  transform: skewX(var(--skew)); box-shadow: 4px 5px 0 rgba(19, 19, 19, .25);
+  transition: background .2s, color .2s;
+}
+#status[data-turn="me"] { background: var(--yellow); color: var(--ink); }
+#status[data-turn="over"] { background: var(--red); color: var(--white); font-size: 28px; }
+
+/* Cronaca */
+aside { padding: 0 0 12px; font-size: 13px; max-height: 660px; overflow: auto; align-self: start; }
+aside h3 {
+  margin: 0; padding: 8px 16px; background: var(--ink); color: var(--yellow);
+  font: 800 18px/1 var(--display); text-transform: uppercase; letter-spacing: .05em;
+  position: sticky; top: 0;
+}
+#log div { padding: 6px 16px; border-bottom: 1px solid rgba(19, 19, 19, .12); color: var(--muted); }
+#log div:first-child { color: var(--ink); font-weight: 600; }
+#log .hit { background: var(--yellow); color: var(--ink); font-weight: 800; }
+details { margin: 12px 16px 0; }
+summary { cursor: pointer; font: 800 14px var(--display); text-transform: uppercase; }
+details p { margin: 8px 0; line-height: 1.45; color: var(--muted); }
+details b { color: var(--ink); }
+
+/* Layout fisso: gli slot hanno misure costanti, così niente si sposta quando
+   cambiano i numeri, compaiono i tasti suggeriti o parte una barretta. */
+:root { --slot-w: calc(var(--big-w) + 64px); }
+#ai-row .slot, #me-row .slot { width: var(--slot-w); min-width: 0; }
+.slot .caption { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hint-line {
+  display: block; height: 22px; line-height: 22px; white-space: nowrap;
+  font: 800 12px/22px var(--display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+}
+.timer.idle { opacity: .25; }
+#status {
+  width: min(100%, 600px); height: 50px; padding-block: 0;
+  display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
+}
+.call { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 240px; flex-shrink: 0; }
+/* Il pulsante "Ti vitti!" sta fisso in basso a destra: sempre visibile, senza scorrere. */
+.call { position: fixed; right: 24px; bottom: 24px; z-index: 30; width: 220px; }
+.call .btn-primary { width: 100%; }
+#call-timer { width: 100%; }
+/* Cronaca: cassetto a destra, chiuso di base (pulsante "Cronaca" o tasto L) */
+aside {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 35; width: 300px;
+  height: auto; max-height: none; overflow: auto; border-radius: 0;
+  transform: translateX(calc(100% + 24px)); visibility: hidden;
+  transition: transform .25s var(--ease-out), visibility 0s .25s;
+}
+body.log-open aside { transform: none; visibility: visible; transition: transform .25s var(--ease-out); }
+body.log-open .call { right: 324px; } /* il Ti vitti si sposta accanto al cassetto */
+aside h3 { display: flex; justify-content: space-between; align-items: center; }
+aside h3 .link { color: inherit; font-size: 18px; text-decoration: none; padding: 0 4px; }
+#toggle-log[aria-expanded="true"] { background: var(--yellow); }
+
+/* Nome del giocatore: una riga con un divisore e il nome al centro */
+#opp-name { margin: -6px 0 10px; } /* subito sotto le carte avversarie, con aria prima del centro */
+.player-name { width: 100%; max-width: 620px; display: flex; align-items: center; gap: 14px; color: var(--muted); }
+.player-name::before, .player-name::after { content: ''; flex: 1; height: var(--stroke); background: currentColor; opacity: .5; }
+.player-name span { font: 800 18px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+.player-name small { font-size: .7em; opacity: .7; }
+.player-name.active { color: var(--ink); }
+.player-name.active::before, .player-name.active::after { opacity: 1; }
+#exp { min-width: 96px; text-align: center; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 820px) {
+  main { grid-template-columns: 1fr; }
+  :root { --card-w: 66px; --card-h: 98px; --big-w: 96px; --big-h: 142px; }
+  .center { gap: 8px; padding: 24px 10px 12px; }
+  h1 { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.ready { animation: none; }
+  .clickable:hover, button:hover, select:hover { transform: skewX(var(--skew)); }
+  .clickable:hover { transform: none; }
+  #banner.show .banner-card { animation: none; }
+}
+
+/* ---------- 5. MENÙ PRINCIPALE --------------------------------------- */
+/* Schermata intera, sopra al tavolo. Procedura a tre passi:
+   modalità → ricompensa del ti vitti → difficoltà. */
+#menu {
+  position: fixed; inset: 0; z-index: 40; display: none;
+  align-items: center; justify-content: center; padding: 24px; overflow: auto;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, rgba(19, 19, 19, .13) 1.4px, transparent 1.6px);
+  background-size: 14px 14px;
+}
+#menu.open { display: flex; }
+body.in-menu { overflow: hidden; }
+.menu-box { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.menu-logo {
+  margin: 0; padding: 8px 30px 10px; background: var(--ink); color: var(--yellow);
+  font: 800 64px/1 var(--display); text-transform: uppercase; letter-spacing: .02em;
+  transform: skewX(var(--skew)) rotate(-2deg); box-shadow: 7px 8px 0 var(--white), 7px 8px 0 3px var(--ink);
+}
+.menu-logo span { color: var(--white); }
+.menu-box section { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.menu-step { margin: 0; font: 800 15px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.menu-step kbd { margin-left: 4px; }
+
+.options { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.options[data-step="level"] { grid-template-columns: repeat(3, 1fr); }
+.wizard { min-height: 330px; } /* i passi hanno altezze diverse: niente salti dei pulsanti */
+
+/* Barra dei passi: 1 Modalità · 2 Ti vitti · 3 Difficoltà */
+.stepper { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; width: 100%; }
+.stepper li { flex: 1; }
+.stepper button {
+  width: 100%; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px;
+  align-items: center; text-align: left; padding: 8px 12px; transform: none; box-shadow: none;
+}
+.stepper button:hover { transform: none; box-shadow: none; }
+.step-n { grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid currentColor; border-radius: 50%; font-size: 15px; }
+.step-name { font-size: 12px; letter-spacing: .08em; opacity: .7; }
+.step-value { font-size: 16px; text-transform: none; }
+.stepper .current button { background: var(--yellow); }
+.stepper .todo button { opacity: .45; cursor: default; }
+.stepper .todo button:hover { background: var(--white); }
+
+.wizard-nav { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+
+/* Scelta: un pulsante "spento" che si accende quando è selezionato. */
+button.choice { text-transform: none; letter-spacing: 0; }
+.choice.on { background: var(--yellow); box-shadow: var(--shadow-panel); }
+.options .choice {
+  position: relative; transform: none; display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: 14px 16px 16px; text-align: left; font: 15px/1.35 var(--body);
+}
+.options .choice:hover { transform: translate(-1px, -2px); }
+.options .choice:active { transform: translate(2px, 3px); }
+.choice-key { position: absolute; top: 12px; right: 12px; }
+.choice-head { display: flex; align-items: baseline; gap: 10px; width: 100%; padding-right: 32px; }
+.choice-head strong { font: 800 26px/1 var(--display); text-transform: uppercase; }
+.choice-head em { white-space: nowrap; font: 800 14px/1 var(--display); font-style: normal; color: var(--muted); }
+.choice-suits { display: flex; gap: 6px; }
+.pip { display: grid; place-items: center; width: 30px; height: 30px; background: var(--suit); border: 2px solid var(--ink); border-radius: 4px; }
+.pip svg { width: 20px; height: 20px; fill: var(--ink); color: var(--ink); }
+.choice-deck { font: 800 13px/1.2 var(--display); text-transform: uppercase; letter-spacing: .04em; }
+.choice-text { color: var(--muted); font-size: 14px; }
+.choice.on .choice-text, .choice.on .choice-head em { color: var(--ink); }
+#next { font-size: 28px; padding: 14px 40px; }
+#next kbd, #back kbd { margin-left: 10px; }
+
+@media (max-width: 720px) {
+  .options, .options[data-step="level"] { grid-template-columns: 1fr; gap: 10px; }
+  .options .choice { padding: 10px 14px; gap: 6px; }
+  .wizard { min-height: 0; }
+  .step-name { display: none; }
+  .choice-text { display: none; } /* su schermi stretti basta mazzo e durata */
+  .menu-box { gap: 18px; }
+  .menu-logo { font-size: 44px; }
+}
+
+/* Indicatore di registrazione delle partite */
+.rec { background: var(--red); color: var(--white); }
+.rec[hidden] { display: none; }
+.menu-rec { margin: -8px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+button.link { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+button.link:disabled { cursor: default; text-decoration: none; color: var(--muted); }
+
+/* Avviso dal basso (turno extra, rivincita…): non copre il tavolo */
+#toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 45; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 22px; background: var(--ink); color: var(--white);
+  border: var(--stroke) solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-panel);
+  transform: translate(-50%, 140%); opacity: 0;
+  transition: transform .35s var(--ease-out), opacity .35s;
+}
+#toast.show { transform: translate(-50%, 0); opacity: 1; }
+#toast strong { font: 800 22px/1.1 var(--display); text-transform: uppercase; color: var(--yellow); }
+#toast small { font: 600 13px/1.2 var(--body); }
+
+/* Menù: nickname ed errori */
+.nick-row { display: flex; align-items: center; gap: 12px; font: 800 14px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; }
+.nick-row[hidden] { display: none; }
+.nick-row input {
+  font: 700 18px/1 var(--body); padding: 8px 12px; width: 220px; color: var(--ink); background: var(--white);
+  border: var(--stroke) solid var(--ink); border-radius: var(--radius);
+}
+.menu-error { margin: 0; padding: 6px 14px; background: var(--red); color: var(--white); font-weight: 700; }
+.menu-error[hidden] { display: none; }
+.choice:disabled { opacity: .5; cursor: not-allowed; }
+.choice code { font-size: 13px; }
+.waiting { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 30px; text-align: center; font-size: 18px; }
+.waiting span { color: var(--muted); font-size: 14px; max-width: 420px; }
+.waiting::after { content: ''; width: 40px; height: 6px; background: currentColor; animation: wait-bar 1s ease-in-out infinite alternate; }
+@keyframes wait-bar { from { transform: translateX(-40px); } to { transform: translateX(40px); } }
+
+/* Tutorial: riquadro con le istruzioni + evidenziazione di cosa toccare */
+#coach {
+  position: fixed; left: 24px; bottom: 24px; z-index: 46; width: 340px;
+  display: flex; flex-direction: column; gap: 8px; padding: 16px 18px;
+  background: var(--white); border: var(--stroke-bold) solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-panel);
+}
+#coach[hidden] { display: none; }
+#coach strong { font: 800 22px/1.1 var(--display); text-transform: uppercase; }
+#coach p { margin: 0; font-size: 15px; line-height: 1.45; }
+#coach .coach-step { font: 800 12px/1 var(--display); color: var(--muted); letter-spacing: .08em; }
+#coach .btn-primary { align-self: flex-start; font-size: 18px; padding: 8px 18px; }
+#coach.nudge { animation: coach-nudge .35s; }
+@keyframes coach-nudge { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.coach-target { outline: 4px solid var(--red); outline-offset: 6px; animation: coach-pulse 1.2s ease-in-out infinite; }
+@keyframes coach-pulse { 50% { outline-offset: 12px; } }
+body.in-tutorial #new, body.in-tutorial #open-menu { display: none; }
+.invite { display: flex; gap: 8px; width: 100%; max-width: 460px; }
+.invite input { flex: 1; min-width: 0; font: 600 14px/1 var(--body); padding: 8px 10px; border: var(--stroke) solid var(--ink); border-radius: var(--radius); }

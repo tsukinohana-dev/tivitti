@@ -1,0 +1,269 @@
+/* =====================================================================
+   TI VITTI — TEMA DI TEST "MONO"
+   ---------------------------------------------------------------------
+   Livello sopra style.css (e duel.css): stessa struttura, stile ridotto
+   all'osso per giudicare layout e leggibilità senza decorazioni.
+   • Nero come colore primario, bianco/grigi per tutto il resto.
+   • Font unico: Tiny5 (pixel).
+   • Niente inclinazioni, ombre, sfumature, angoli arrotondati.
+   • I colori dei semi compaiono SOLO sulle carte.
+   Per tornare allo stile fumetto: apri la pagina con ?comic nell'URL,
+   oppure togli il <link> a mono.css.
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Tiny5&display=swap");
+
+:root {
+  /* Scala monocromatica */
+  --ink: #000000;      /* primario: sfondo e pieni */
+  --paper: #000000;
+  --line: #ffffff;     /* contorni e testo */
+  --dim: #8a8a8a;      /* testo secondario */
+  --faint: #3a3a3a;    /* bordi deboli, stati disattivi */
+  --raise: #111111;    /* hover su superfici nere */
+  --white: #ffffff;
+
+  /* Gli accenti globali diventano neutri: il colore resta alle carte */
+  --yellow: #ffffff;
+  --yellow-deep: #ffffff;
+  --red: #ffffff;
+  --muted: var(--dim);
+
+  --stroke: 2px;
+  --stroke-bold: 2px;
+  --radius: 0;
+  --skew: 0deg;
+
+  --shadow-card: none;
+  --shadow-panel: none;
+  --shadow-lift: none;
+
+  --display: "Tiny5", ui-monospace, monospace;
+  --body: "Tiny5", ui-monospace, monospace;
+}
+
+/* ---------- Base ----------------------------------------------------- */
+::selection { background: var(--line); color: var(--ink); }
+html { scrollbar-color: var(--faint) transparent; }
+body {
+  color: var(--line); background: var(--ink); background-image: none;
+  font: 16px/1.35 var(--body);
+  -webkit-font-smoothing: none; font-smooth: never;
+}
+:focus-visible { outline: var(--stroke) dashed var(--line); outline-offset: 3px; }
+
+/* Tiny5 non ha grassetto vero: niente faux-bold, solo maiuscolo e spaziatura */
+*, *::before, *::after { font-weight: 400 !important; font-synthesis: none; }
+details b, #log b { text-decoration: underline; text-underline-offset: 3px; } /* il grassetto nel testo diventa sottolineato */
+
+/* ---------- Controlli ------------------------------------------------ */
+button, select {
+  font: 16px/1 var(--display); letter-spacing: .06em;
+  color: var(--line); background: var(--ink);
+  border: var(--stroke) solid var(--line); box-shadow: none; transform: none;
+  padding: 8px 14px;
+}
+button:hover, select:hover { background: var(--line); color: var(--ink); transform: none; box-shadow: none; }
+button:active { transform: translateY(1px); box-shadow: none; }
+select option { background: var(--ink); color: var(--line); }
+
+.btn-primary { font-size: 24px; padding: 10px 22px; background: var(--line); color: var(--ink); box-shadow: none; }
+.btn-primary:hover { background: var(--ink); color: var(--line); }
+.btn-primary:disabled { background: var(--ink); color: var(--faint); border-color: var(--faint); box-shadow: none; transform: none; }
+
+kbd {
+  font: 12px/1.4 var(--body); border-radius: 0; padding: 0 5px;
+  color: inherit; background: none; border: 1px solid currentColor;
+}
+.btn-primary:disabled kbd { background: none; color: var(--faint); }
+
+.label { background: none; color: var(--line); border: 0; transform: none; font: 14px/1.3 var(--display); letter-spacing: .08em; padding: 2px 0; }
+.label b { color: var(--line); }
+.label kbd { background: none; color: var(--line); }
+.hint-line { font: 13px/22px var(--display); color: var(--dim); }
+.hint-line kbd { color: var(--line); }
+
+.panel { background: var(--ink); border: var(--stroke) solid var(--line); box-shadow: none; }
+
+/* ---------- Carte: l'unico posto con il colore ----------------------- */
+.face, .card.back { border: var(--stroke) solid var(--line); box-shadow: none; }
+.face.front { background: var(--ink); }
+.art { background: var(--suit); padding-top: 12px; }
+.art svg { filter: none; color: var(--ink); fill: var(--ink); }
+.tag {
+  background: var(--ink); color: var(--line); border-radius: 0;
+  font: 20px/1 var(--display); padding: 3px 7px 4px 5px;
+}
+.tag small { color: var(--suit); }
+.big .tag { font-size: 28px; }
+.name { background: var(--ink); color: var(--line); font: 13px/1.1 var(--display); letter-spacing: .06em; border-top: var(--stroke) solid var(--line); }
+
+/* Dorso: griglia di pixel bianchi su nero, niente colore */
+.face.back, .card.back {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 6px, var(--faint) 6px 8px),
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--faint) 6px 8px),
+    var(--ink);
+  box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 6px var(--line);
+}
+
+.card.empty { border: var(--stroke) dashed var(--faint); color: var(--dim); font: 13px var(--display); }
+.ghost, .ghost svg { color: var(--line); fill: var(--line); }
+.ghost svg { opacity: .25; }
+
+.card.fresh .face { box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px var(--line); }
+.pile > .under { filter: brightness(.55); }
+
+/* ---------- Timer, stato, banner ------------------------------------- */
+.timer { border-radius: 0; transform: none; background: var(--ink); border-color: var(--line); height: 10px; }
+.timer div { background: var(--line); }
+
+#status {
+  font: 20px/1.2 var(--display); letter-spacing: .06em;
+  background: var(--ink); color: var(--line); border: var(--stroke) solid var(--line);
+  transform: none; box-shadow: none;
+}
+#status[data-turn="me"] { background: var(--line); color: var(--ink); }
+#status[data-turn="over"] { background: var(--line); color: var(--ink); font-size: 30px; }
+
+#banner { background-image: none; background-color: rgba(0, 0, 0, .7); }
+.banner-card { background: var(--ink); border: 3px solid var(--line); box-shadow: none; transform: none; padding: 22px 44px 18px; }
+#banner.show .banner-card { animation: mono-pop .25s steps(3); }
+.banner-card strong { font: 72px/1 var(--display); color: var(--line); text-shadow: none; }
+.banner-card small { background: none; color: var(--dim); font: 16px var(--body); }
+@keyframes mono-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Layout --------------------------------------------------- */
+h1 {
+  background: none; color: var(--line); box-shadow: none; transform: none; padding: 0;
+  font: 40px/1 var(--display); letter-spacing: .02em;
+}
+h1 span { color: var(--line); }
+header { border-bottom: var(--stroke) solid var(--line); padding-bottom: 14px; }
+header label { font: 16px var(--display); }
+
+.center .caption { color: var(--dim); font-size: 14px; }
+.center .hint { background: var(--ink); color: var(--line); border: var(--stroke) solid var(--line); transform: translateX(-50%); padding: 2px 10px; }
+.center .hint kbd { background: none; color: var(--line); }
+
+.center.target:hover, #ai-row.target:hover { background: var(--raise); transform: none; box-shadow: none; }
+#ai-row.target:hover { border-color: var(--line); }
+
+aside { font-size: 14px; }
+aside h3 { background: var(--ink); color: var(--line); border-bottom: var(--stroke) solid var(--line); font: 20px/1 var(--display); }
+#log div { border-bottom: 1px solid var(--faint); color: var(--dim); }
+#log div:first-child { color: var(--line); }
+#log .hit { background: var(--line); color: var(--ink); }
+summary { font: 16px var(--display); }
+details p { color: var(--dim); }
+details b { color: var(--line); }
+
+/* ---------- Registrazione ------------------------------------------- */
+.rec { color: var(--line); animation: rec-blink 1.4s steps(1) infinite; }
+@keyframes rec-blink { 50% { opacity: .35; } }
+.menu-rec { color: var(--dim); font: 13px/1.4 var(--body); }
+button.link { color: var(--line); font: inherit; }
+button.link:disabled { color: var(--faint); }
+
+/* ---------- Avviso dal basso, nickname ------------------------------- */
+#toast { background: var(--ink); color: var(--line); border: 2px solid var(--line); box-shadow: none; }
+#toast.show { transition-timing-function: steps(4); }
+#toast strong { font: 24px/1.1 var(--display); color: var(--line); }
+#toast small { font: 13px/1.2 var(--body); color: var(--dim); }
+.nick-row { font: 16px/1 var(--display); color: var(--dim); }
+.nick-row input { font: 18px/1 var(--body); color: var(--line); background: var(--ink); border: 2px solid var(--line); border-radius: 0; }
+.nick-row input::placeholder { color: var(--faint); }
+.menu-error { background: var(--line); color: var(--ink); font: 14px/1.3 var(--body); }
+.waiting span { color: var(--dim); }
+.invite input { font: 14px/1 var(--body); color: var(--line); background: var(--ink); border: 2px solid var(--line); border-radius: 0; }
+.call .btn-primary:not(:disabled) { outline: 2px solid var(--ink); outline-offset: -6px; }
+
+/* ---------- Nome giocatore e cronaca --------------------------------- */
+.player-name { color: var(--faint); }
+.player-name span { font: 18px/1 var(--display); color: var(--dim); }
+.player-name.active, .player-name.active span { color: var(--line); }
+aside { border-width: 0 0 0 2px; }
+#toggle-log[aria-expanded="true"] { background: var(--line); color: var(--ink); }
+
+/* ---------- Tutorial ------------------------------------------------- */
+#coach { background: var(--ink); color: var(--line); border: 2px solid var(--line); box-shadow: none; }
+#coach strong { font: 26px/1.1 var(--display); }
+#coach p { font: 14px/1.45 var(--body); color: var(--line); }
+#coach .coach-step { font: 13px/1 var(--display); color: var(--dim); }
+#coach.nudge { animation-timing-function: steps(4); }
+.coach-target { outline: 2px dashed var(--line); outline-offset: 6px; animation: coach-pulse 1s steps(2) infinite; }
+
+/* ---------- Menù principale ----------------------------------------- */
+#menu { background: var(--ink); background-image: none; }
+.menu-logo { background: none; color: var(--line); box-shadow: none; transform: none; padding: 0; font: 88px/1 var(--display); }
+.menu-logo span { color: var(--line); }
+.menu-step { color: var(--dim); font: 16px/1 var(--display); }
+.menu-step kbd { color: var(--line); }
+.options .choice { font: 14px/1.35 var(--body); transform: none; }
+.options .choice:hover { transform: none; }
+.stepper button { font: 14px/1.2 var(--display); color: var(--dim); border-color: var(--faint); }
+.stepper .done button { color: var(--line); border-color: var(--line); }
+.stepper .done button:hover { background: var(--raise); color: var(--line); }
+.stepper .current button, .stepper .current button:hover { background: var(--line); color: var(--ink); border-color: var(--line); }
+.stepper .todo button, .stepper .todo button:hover { background: var(--ink); color: var(--faint); opacity: 1; }
+.step-n { border-radius: 0; }
+.step-value { font-size: 18px; }
+.choice.on, .choice.on:hover { background: var(--line); color: var(--ink); box-shadow: none; }
+.choice:not(.on) { color: var(--dim); border-color: var(--faint); }
+.choice:not(.on):hover { background: var(--raise); color: var(--line); border-color: var(--line); }
+.choice-head strong { font: 28px/1 var(--display); }
+.choice-head em, .choice-deck { font: 14px/1.2 var(--display); }
+.choice-text { color: inherit; opacity: .75; }
+.choice.on .choice-text, .choice.on .choice-head em { color: var(--ink); }
+.choice kbd { border-color: currentColor; }
+/* le icone dei semi sono "carte" in miniatura: l'unico colore del menù */
+.pip { border: 2px solid var(--line); border-radius: 0; }
+.choice.on .pip { border-color: var(--ink); }
+#next { font-size: 32px; }
+
+/* ---------- Scena duello (duel.html) --------------------------------- */
+body.duel { background: var(--ink); }
+#backdrop { background: var(--ink); }
+#backdrop .slab { display: none; }
+.ground {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .12) 0 2px, transparent 2px 90px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .12) 0 2px, transparent 2px 90px),
+    var(--ink);
+}
+.sigil { stroke: var(--line); filter: none; opacity: .35; }
+.sigil polygon:last-child { stroke: var(--line); }
+.pad { background: radial-gradient(circle, rgba(255, 255, 255, .1) 0, transparent 60%); }
+.spark { --c: var(--line) !important; box-shadow: none; }
+
+/* sulle carte sospese il colore resta, ma senza alone */
+.floaty .face { box-shadow: none; }
+.floaty .card.back { box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 6px var(--line); }
+.floaty .card.empty { border-color: var(--faint); background: none; }
+.floaty .card.empty svg { fill: var(--dim); color: var(--dim); }
+.bb.active .slot-card > .card, .bb.active .deck { outline: 2px dashed var(--line); outline-offset: 6px; }
+.floaty .tag, .flyer .tag { font-size: 30px; }
+.bb.mine .tag { font-size: 36px; }
+
+.count, .bb.foe-side .count {
+  background: var(--ink); color: var(--line); border: 2px solid var(--line); transform: translateX(-50%);
+  font: 22px/1 var(--display);
+}
+.flyer .face { box-shadow: none; }
+.flyer.trail { filter: none; opacity: .25; }
+.burst { border: 2px solid var(--suit, var(--line)); box-shadow: none; }
+
+/* personaggi in scala di grigi: il colore è solo delle carte */
+.sprite, #hero { filter: grayscale(1) contrast(1.1); }
+.foe-shadow { background: rgba(255, 255, 255, .08); }
+.nameplate { background: var(--ink); color: var(--line); border: 2px solid var(--line); box-shadow: none; transform: translateX(-50%); font: 20px/1.1 var(--display); }
+
+.hud-turn, .hud-turn.foe {
+  background: var(--ink); color: var(--line); border: 2px solid var(--line); box-shadow: none; transform: none;
+  font: 30px/1 var(--display);
+}
+.hud-turn:not(.foe) { background: var(--line); color: var(--ink); }
+.hud-score { font: 18px/1.2 var(--display); }
+.hud-score b { color: var(--line); font-size: 26px; }
+#tune { font: 13px/1.2 var(--body); }
+#tune summary { font: 16px/1 var(--display); }
+#tune input[type=range] { accent-color: var(--line); }

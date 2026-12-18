@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ti Vitti — prototipo</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="mono.css" id="theme-mono" />
+  <script>if (/[?&]comic\b/.test(location.search)) document.getElementById("theme-mono").remove();</script>
+</head>
+<body>
+  <header>
+    <h1>Ti <span>vitti!</span></h1>
+    <span id="mode-label" class="label"></span>
+    <span id="rec" class="label rec" title="Le tue partite vengono registrate in questo browser per analizzarle" hidden>● REC</span>
+    <span id="exp" class="label" title="Esperienza: ogni ti vitti riuscito ne dà di più se sei veloce">EXP <b>0</b></span>
+    <button id="new">Nuova partita</button>
+    <button id="toggle-log" aria-expanded="false" aria-controls="side">Cronaca <kbd>L</kbd></button>
+    <button id="open-menu">Menù</button>
+  </header>
+
+  <!-- Menù principale: compare all'avvio e col pulsante "Menù". -->
+  <div id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div class="menu-box">
+      <h2 id="menu-title" class="menu-logo">Ti <span>vitti!</span></h2>
+      <!-- Procedura a passi: modalità → ricompensa del ti vitti → difficoltà -->
+      <ol class="stepper" id="stepper" aria-label="Passi"></ol>
+      <label class="nick-row" id="nick-row">Il tuo nickname
+        <input id="nick" type="text" maxlength="16" autocomplete="nickname" placeholder="es. Mattia" spellcheck="false" />
+      </label>
+      <p class="menu-error" id="menu-error" role="alert" hidden></p>
+      <section class="wizard" aria-live="polite">
+        <h3 class="menu-step" id="step-title"></h3>
+        <div class="options" id="options" role="radiogroup"></div>
+      </section>
+      <div class="wizard-nav">
+        <button id="back" type="button">Indietro <kbd>Esc</kbd></button>
+        <button id="next" type="button" class="btn-primary"></button>
+      </div>
+      <p class="menu-rec">Le partite vengono registrate in questo browser per analizzarle. <button id="rec-download" class="link"></button> · <button id="tutorial-again" class="link">Rivedi il tutorial</button></p>
+    </div>
+  </div>
+
+  <main>
+    <section class="table">
+      <div class="row" id="ai-row"></div>
+      <div class="player-name" id="opp-name"></div>
+      <div class="center panel" id="center"></div>
+      <div id="status" aria-live="polite"></div>
+      <div class="player-name" id="me-name"></div>
+      <div class="me-area">
+        <div class="row" id="me-row"></div>
+        <div class="call">
+          <button id="tivitti" class="btn-primary" title="Puoi chiamarlo nei primi secondi del tuo turno, prima di girare">Ti vitti! <kbd>Spazio</kbd></button>
+          <div class="timer" id="call-timer"></div>
+        </div>
+      </div>
+    </section>
+    <aside class="panel" id="side" aria-label="Cronaca e regole">
+      <h3>Cronaca <button id="close-log" class="link" aria-label="Chiudi la cronaca">✕</button></h3>
+      <div id="log"></div>
+      <details>
+        <summary>Regole di questa versione</summary>
+        <p><b>Modalità:</b> le regole sono le stesse, cambia il mazzo. <b>Classica</b>: 4 semi dall'Asso al Re (40 carte). <b>Flash</b>: solo coppe e bastoni (20 carte), due scale al centro. <b>Sprint</b>: 4 semi dall'Asso al 5 (20 carte), più mosse a ogni carta. <b>Lampo</b>: 4 semi dall'Asso al 4 (16 carte), la più rapida.</p>
+        <p><b>Comandi:</b> <kbd>↓</kbd>/<kbd>S</kbd> gira · <kbd>↑</kbd>/<kbd>W</kbd> centro · <kbd>←</kbd>/<kbd>A</kbd> sull'avversario · <kbd>→</kbd>/<kbd>D</kbd> salta · <kbd>Spazio</kbd> ti vitti. Col mouse puoi cliccare tutta l'area del centro o tutta la fila dell'IA.</p>
+        <p><b>Tre zone per giocatore:</b> coperte (da giocare), in gioco (la carta appena girata), usate.</p>
+        <p><b>Clicca il tuo mazzetto coperto</b> per girare una carta: va nella zona <i>in gioco</i>. Da lì puoi:</p>
+        <p>• <b>Spostarla al centro</b>: un Asso apre la scala del suo seme, poi si sale fino alla carta più alta (il Re, il 5 in Sprint, il 4 in Lampo).</p>
+        <p>• <b>Spostarla sulle usate dell'IA</b>: se il valore è ±1 rispetto alla sua cima (seme qualsiasi).</p>
+        <p>• <b>Non fare nulla</b>: quando la barretta si svuota la carta finisce tra le tue usate e il turno passa all'IA. Il tempo parte a carta girata ed è uguale per ogni carta (Facile 3 s, Medio 2 s, Difficile 1,5 s). Puoi anche cliccare la carta per passare subito.</p>
+        <p>Se giochi la carta, la successiva si gira da sola. Quando le coperte finiscono, le usate si <b>mescolano</b> e diventano il nuovo mazzetto. Vince chi finisce tutte le carte.</p>
+        <p><b>Ti vitti!</b> Se l'IA scarta una carta che poteva giocare, premi il pulsante entro i <b>primi secondi del tuo turno</b> (Facile 3 s, Medio 2 s, Difficile 1,5 s; girando una carta la finestra si chiude): vieni ricompensato in base all'impostazione scelta nel menù: <b>turno extra</b> (finito il turno, rigiochi tu) oppure <b>+1 carta a chi sbaglia</b> (una carta del tuo mazzetto va tra le usate dell'IA, poi giochi il tuo turno normale). Più sei veloce, più <b>EXP</b> guadagni (fino a ×3). Se lo chiami a vuoto, per ora ricevi 1 carta. Lo stesso vale per te: se sbagli, l'IA può beccarti.</p>
+      </details>
+    </aside>
+  </main>
+  <div id="banner" aria-live="assertive"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="coach" role="dialog" aria-live="polite" aria-label="Tutorial" hidden></div>
+
+  <script src="engine.js"></script>
+  <script src="ai.js"></script>
+  <script src="recorder.js"></script>
+  <script src="lan.js"></script>
+  <script src="tutorial.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
